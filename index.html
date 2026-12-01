@@ -1,0 +1,56 @@
+﻿<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор</title>
+<style>
+  body { margin:0; min-height:100vh; display:grid; place-items:center;
+         background:#e9edf5; font-family:Arial,sans-serif; }
+  .calc { width:min(340px, 92vw); padding:18px; border-radius:20px;
+          background:#202532; box-shadow:0 12px 35px #0003; }
+  #screen { box-sizing:border-box; width:100%; height:70px; margin-bottom:12px;
+            padding:10px; border:0; border-radius:10px; background:#f8f9fc;
+            font-size:30px; text-align:right; }
+  .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  button { height:62px; border:0; border-radius:12px; font-size:22px;
+           background:#343c4d; color:white; }
+  button.op { background:#5268d8; }
+  button.equal { background:#20a878; }
+  button.clear { background:#a84450; }
+</style>
+<div class="calc">
+  <input id="screen" readonly value="0">
+  <div class="keys" id="keys"></div>
+</div>
+<script>
+  const screen = document.querySelector("#screen");
+  const keys = document.querySelector("#keys");
+  const buttons = ["C","⌫","÷","×","7","8","9","−","4","5","6","+","1","2","3","=","0","."];
+
+  buttons.forEach((key) => {
+    const b = document.createElement("button");
+    b.textContent = key;
+    if (["÷","×","−","+"].includes(key)) b.className = "op";
+    if (key === "=") b.className = "equal";
+    if (key === "C") b.className = "clear";
+    b.onclick = () => press(key);
+    keys.appendChild(b);
+  });
+
+  function press(key) {
+    if (key === "C") { screen.value = "0"; return; }
+    if (key === "⌫") { screen.value = screen.value.slice(0, -1) || "0"; return; }
+    if (key === "=") {
+      try {
+        const expr = screen.value.replaceAll("×", "*").replaceAll("÷", "/").replaceAll("−", "-");
+        if (!/^[0-9+\-*/.() ]+$/.test(expr)) throw Error();
+        const result = Function('"use strict"; return (' + expr + ')')();
+        screen.value = Number.isFinite(result) ? String(result) : "Ошибка";
+      } catch { screen.value = "Ошибка"; }
+      return;
+    }
+    screen.value = screen.value === "0" || screen.value === "Ошибка"
+      ? key : screen.value + key;
+  }
+</script>
+</html>
